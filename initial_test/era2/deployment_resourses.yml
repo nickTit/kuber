@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-depl
+  namespace: test-namesp1
+  labels:
+    rang: main
+  annotations: 
+    kubernetes.io/change-cause: obana #set instead of --record 
+spec:
+  replicas: 4
+  minReadySeconds: 10
+  strategy:
+    rollingUpdate:
+      maxSurge: 1 #how many pods can be created simultaneous
+      maxUnavailable: 1
+    type:  RollingUpdate
+  selector:
+    matchLabels:
+      app: node-app
+  
+  template:
+    metadata:
+      namespace: test-namesp1
+      labels:
+        app: node-app
+    spec:
+      containers:
+        - name: random-name
+          image: nginxdemos/hello:0.1
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              memory: "256Mi"  # Maximum memory allowed
+              cpu: "200m"       # Maximum CPU allowed (200 milliCPU)
+            requests:
+              memory: "128Mi"  # Initial memory request
+              cpu: "100m"       # Initial CPU request  
+          #env:
+          #  - name: DATABASE_HOST
+          #    value: db.example.com
+          #  - name: API_KEY
+          #    valueFrom:
+          #      secretKeyRef:
+          #        name: my-secret
+          #        key: api-key

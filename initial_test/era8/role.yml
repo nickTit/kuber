@@ -1,0 +1,17 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: test-namesp1
+  name: pod-reader
+rules:  
+  - apiGroups: 
+      - "" #  <----тут указываем api того, чем будем управлять
+           #  фактически апи того, на что мы вешаем роль
+    resources:
+      - pods
+      - servises
+    verbs:
+      - watch
+      - get
+      - list
+      - create

@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: test-namesp1
+  name: depl-v0
+  labels:
+    app: node-app
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      namespace: test-namesp1
+      labels:
+        app: node-app
+    spec:
+      containers:
+        - name: random-name
+          image: nginxdemos/hello:0.2
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              memory: "256Mi"  # Maximum memory allowed
+              cpu: "200m"       # Maximum CPU allowed (200 milliCPU)
+            requests:
+              memory: "128Mi"  # Initial memory request
+              cpu: "100m"
+          volumeMounts:
+            - mountPath: /usr/share/data
+              name: some
+      volumes:
+        - name: some
+          persistentVolumeClaim: 
+            claimName: pvc-dynamic  
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-dynamic
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: custom-storage-class
+  #volumeName: demo-pv  <---- если указываешь это, нужно отдельно создавать PV
+---
+apiVersion: batch/v1
+kind: Job
+metadata: 
+  name: job1
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: random-job-cont
+          image: nginx:alpine
+          command: ["/bin/sh", "-c"] #   <----- entrypoint| и то и то
+          args: 
+            - echo "some random blablablalb" >>/usr/share/data/file.txt #   <----- CMD    | переопределяется
+          volumeMounts:
+            - mountPath: /usr/share/data
+              name: some
+      volumes:
+        - name: some
+          persistentVolumeClaim: 
+            claimName: pvc-dynamic

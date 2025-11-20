@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hello
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Allow #<---- (Replace/forbidden)следующая по расписанию может запукаться пока эта работает 
+  startingDeadlineSeconds: 60 # <--- если джоба пропустила свой старт по расписанию столько секунд она ещё будет пытаться встать
+  suspend: true # <---- приостановить джобу?
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: hello
+            image: busybox:1.28
+            imagePullPolicy: IfNotPresent
+            command:
+            - /bin/sh
+            - -c
+            - date; echo Hello from the Kubernetes cluster
+          restartPolicy: OnFailure

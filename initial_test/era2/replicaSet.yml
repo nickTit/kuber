@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: test-rs
+  namespace: test-namesp1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: node-app
+    matchExpressions:
+      #- key: node-app
+      - key: env 
+        operator: In
+        values:
+          - dev
+          - prod
+          - test
+  template:
+    metadata:
+      name: node-app-podik) #useless
+      labels:
+        app: node-app
+        env: test
+    spec:
+      containers:
+        - name: rand-nginx-connt
+          image: nginx

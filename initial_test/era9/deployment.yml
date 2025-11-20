@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-depl
+  namespace: test-namesp1
+  labels:
+    app: node-app
+spec:
+  replicas: 3
+  strategy: 
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  selector:  
+    matchLabels: 
+      app: node-app
+  template:
+    metadata:
+        namespace: test-namesp1
+        labels:
+          app: node-app
+    spec:
+      imagePullSecrets:
+        - name: docker-secret-pull #<---- указывается чтоюы можно было пулить образы с докерхаба, но нужно секрет создать
+      containers:
+        - name: main-cont
+          image: nginxdemos/hello:0.1
+          ports:
+            - containerPort: 8000
+          args:
+          command:
+          envFrom:
+            - prefix: CONFIGMAP_
+              configMapRef:
+                name: main-configmap
+            - secretRef:
+                name: my-secret
+          env: 
+            - name: USER 
+              valueFrom:
+                configMapKeyRef:
+                  name: main-configmap 
+                  key: user
+            - name: REDIRECTS
+              valueFrom: 
+                configMapKeyRef: 
+                  name: main-configmap
+                  key: redirect-count
+            - name: RANDOM_FILE
+              valueFrom:
+                configMapKeyRef:  
+                  name: main-configmap
+                  key: config.ini
+            - name: SECRET_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: my-secret
+                  key: password
+          volumeMounts:
+              - mountPath: /usr/share/data
+                name: some-name-for-volume
+              - mountPath: /usr/share/second_data/user.data
+                name: second-volune
+                subPath: user.data # <-- чтобы не затёрлась директория, а только добавился файл
+              - mountPath: /usr/share/data/secret_data
+                name: my-secret-volume
+      volumes:
+        - name: some-name-for-volume
+          persistentVolumeClaim:
+            claimName: pvc-dynamic
+        - name: second-volune
+          configMap:
+            name: main-configmap
+            items:
+              - key: user.data # <---если не указывать, в контейнер пробросятся все ключи из конфигмапы
+                path: user.data
+              #- key: config.ini
+              #  path: config.ini
+        - name: my-secret-volume
+          secret:
+            secretName: my-secret1
+            defaultMode: 0400
+            #items: 
+            #  - key: lalalala
+            #    path: secret_dataa/lala

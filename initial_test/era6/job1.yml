@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: joba
+spec:
+  template:
+    spec:
+      activeDeadlineSeconds: 20 #<----- пода станет failure если через столько не завершится как succeed
+      ttlSecondsAfterFinished: 20 #<--- после success или failure столько времени пройдёт и джоба удалится
+      parallelism: 3 # <---- т.к. мы указали - они выполнятся по 3
+      completions: 7 #<---- всего нужно 7 под выполнить, если не укаать параллелизм - выполнятся по очереди 7
+      containers:
+      - name: joba
+        image: ubuntu:22.04
+        command: ["/bin/sh", "-c"]
+        # Убираем дефис и скобки, делаем это одной строкой
+        args: ["apt-get update && apt-get install -y curl && cur https://swapi.dev"]
+      #restartPolicy: OnFailure # <----- поды удаляются и запускаются новые
+      restartPolicy: Never # <----- поды не удаляются, запускаются новые и их можно дебажить
+      
+  backoffLimit: 4

@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata: 
+  name: nodeport-service
+  namespace: test-namesp1
+spec:
+  #externalTrafficPolicy: Local <---- searching for pods on current node, not on the others in order to avoid Source NAT
+  #when you cant determine real ip addr of user
+  
+  #sessionAffinity: ClientIP <------ client with one ip will be forwarded to only one pod
+  selector: 
+    app: node-app
+  ports: 
+    - protocol: TCP
+      port: 80
+      targetPort: 80 #you may set name of port (http f.e.) instead of numbers but there must be port name in pod
+  
+  type: NodePort
+  

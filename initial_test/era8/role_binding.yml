@@ -1,0 +1,14 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: main-binding
+  namespace: test-namesp1
+subjects:
+  - kind: ServiceAccount
+    name: some-service-name
+    namespace: test-namesp1
+    #apiGroup: ""
+roleRef:
+  kind: Role
+  name: pod-reader
+  apiGroup: rbac.authorization.k8s.io

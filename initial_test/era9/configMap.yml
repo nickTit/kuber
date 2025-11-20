@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: test-namesp1
+  name: main-configmap
+data:
+  user: nick
+  redirect-count: "5"
+
+  user.data: |
+    sec.name=abum
+    weight=11
+  config.ini:  "obana a tut infa)))) "

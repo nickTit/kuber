@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: test-namesp1
+  name: depl-v1
+  labels:
+    app: node-app1
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: node-app1
+  template:
+    metadata:
+      namespace: test-namesp1
+      labels:
+        app: node-app1
+    spec:
+      containers:
+        - name: random-name
+          image: nginxdemos/hello:0.1
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              memory: "256Mi"  # Maximum memory allowed
+              cpu: "200m"       # Maximum CPU allowed (200 milliCPU)
+            requests:
+              memory: "128Mi"  # Initial memory request
+              cpu: "100m"  
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: serv1
+spec:
+  selector:
+    app: node-app1
+  type: ClusterIP
+  ports:
+    - protocol: TCP
+      targetPort: 80
+      port: 81

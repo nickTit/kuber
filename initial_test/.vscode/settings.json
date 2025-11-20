@@ -1,0 +1,30 @@
+{
+    "yaml.schemas": {
+        "kustomization.yaml": "*.yaml",
+        "./schemas/kuber.json": [
+            "/home/redmi/Innowise_DevopsTrainee/kuber/**.yaml",
+            "namespace*.yaml"
+        ],
+        "/home/redmi/Downloads/buildConfigurationSchema.json": [
+            "/home/redmi/Innowise_DevopsTrainee/kuber/**.yaml",
+            "namespace*.yaml"
+        ],
+        "file:///c%3A/home/redmi/Downloads/applicationConfigurationSchema.json": [
+            "/home/redmi/Innowise_DevopsTrainee/kuber/**.yaml"
+        ],
+        "file:///c%3A/home/redmi/Downloads/buildConfigurationSchema.json": [
+            "/home/redmi/Innowise_DevopsTrainee/kuber/**.yaml",
+            "namespace*.yaml"
+        ],
+        "/home/redmi/Downloads/applicationConfigurationSchema.json": [
+            "/home/redmi/Innowise_DevopsTrainee/kuber/**.yaml",
+            "namespace*.yaml"
+        ],
+        "https://raw.githubusercontent.com/derailed/k9s/master/internal/config/json/schemas/k9s.json": "file:///home/redmi/Innowise_DevopsTrainee/kuber/initial_test/namespace1.yaml",
+        "https://www.schemastore.org/kustomization.json": [
+            "file:///home/redmi/Innowise_DevopsTrainee/kuber/initial_test/namespace.yml",
+            "file:///home/redmi/Innowise_DevopsTrainee/kuber/initial_test/pod2.yml"
+        ],
+        "schemaservice:/home/redmi/Downloads/applicationConfigurationSchema.json": "file:///home/redmi/Innowise_DevopsTrainee/kuber/initial_test/namespace.yaml"
+    }
+}

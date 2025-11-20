@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: test-namesp1
+  name: depl-liveness
+spec:
+  replicas: 2
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      version: first
+  template:
+    metadata:
+      labels:
+        version: first
+      name: some-random
+      namespace: test-namesp1
+    spec:
+      containers:
+        - name: containers
+          image: ubuntu:22.04
+          args:
+            - /bin/bash
+            - -c
+            - touch /tmp/file; sleep 5; rm -rf /tmp/file; sleep 60;
+          ports:
+          - containerPort: 8000 
+          livenessProbe:
+            httpGet:
+              path: /someHealthCheck
+              port: 8000
+              httpHeaders:
+                - name: Host
+                  value: some-example-random-page.com
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1
+            failureThreshold: 3

@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: test-namesp1
+  name: depl-v0
+  labels:
+    app: node-app
+spec:
+  replicas: 3
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: node-app
+  template:
+    metadata:
+      namespace: test-namesp1
+      labels:
+        app: node-app
+    spec:
+      containers:
+        - name: random-name
+          image: nginxdemos/hello:0.2
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - mountPath: /usr/share/volumes
+              name: volume-name-1
+              subPath: data # <---- будет создаваться ещё эта директория после /usr/share/volumes   
+      volumes:
+        - name: volume-name-1
+          emptyDir: {}

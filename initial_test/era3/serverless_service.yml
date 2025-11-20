@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata: 
+  name: serverless-service
+  namespace: test-namesp1
+spec:
+  clusterIP: None
+  selector: 
+    #matchLabels:
+    app: node-app
+  ports: 
+    - protocol: TCP
+      port: 80
+      targetPort: 80 #you may set name of port (http f.e.) instead of numbers but there must be port name in pod
+  type: ClusterIP
+  
